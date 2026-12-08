@@ -5,7 +5,7 @@ const root = new URL('../../', import.meta.url);
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM1sAAAAASUVORK5CYII=', 'base64');
 const image = { name: 'scan.png', mimeType: 'image/png', buffer: png };
 const files = new Set(['/index.html', '/support.html', '/privacy-policy.html', '/css/style.css', '/js/ocr.js', '/js/script.js', '/js/site.js']);
-const cloud = 'https://i2tocr.com/ocr/sync';
+const cloud = 'https://ocr.bardouei.space/web/ocr/sync';
 
 const ocrStub = `window.ocrCalls = [];
 window.ocrTerminated = 0;

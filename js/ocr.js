@@ -105,7 +105,7 @@ export async function recognizeInCloud(file, language, {
   const form = new FormData();
   form.set('file', file);
   form.set('lang', language);
-  form.set('config', '--psm 4');
+  form.set('config', '--psm 6');
 
   try {
     report('Sending to server…');
