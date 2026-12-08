@@ -103,7 +103,7 @@ test('cloud OCR sends multipart fields and returns trimmed Unicode', async () =>
     assert.equal(options.method, 'POST');
     assert.equal(options.body.get('file'), image);
     assert.equal(options.body.get('lang'), 'fas');
-    assert.equal(options.body.get('config'), '--psm 4');
+    assert.equal(options.body.get('config'), '--psm 6');
     assert.equal(options.signal.aborted, false);
     return success('  فارسی  ABC  ');
   }));
