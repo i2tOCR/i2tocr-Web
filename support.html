@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<canvas id="particles-canvas"></canvas>
+<canvas id="particles-canvas" aria-hidden="true"></canvas>
 
 <header class="site-header">
   <div class="container">
@@ -30,7 +30,7 @@
         <li><a href="index.html#ocr-tool">Try OCR</a></li>
         <li><a href="index.html#features">Features</a></li>
         <li><a href="privacy-policy.html">Privacy</a></li>
-        <li><a href="#" class="nav-cta" id="nav-cta">iOS App</a></li>
+        <li><span class="nav-availability">iOS app coming soon</span></li>
       </ul>
     </nav>
   </div>
@@ -41,7 +41,7 @@
     <div class="page-hero-inner">
       <div class="section-label">Help Center</div>
       <h1 class="section-title">Contact Support</h1>
-      <p class="section-desc">Need help with I2TOCR? Send us a message and we'll get back to you as soon as possible.</p>
+      <p class="section-desc">Prepare a message here, then open it in your email app to send it.</p>
     </div>
   </div>
 </section>
@@ -50,46 +50,47 @@
   <div class="container" style="max-width:720px">
 
     <div class="content-box">
-      <h2><i class="fas fa-paper-plane" style="color:var(--purple-light);margin-right:8px"></i>Send a Message</h2>
+      <h2><i class="fas fa-paper-plane" style="color:var(--purple-light);margin-right:8px"></i>Write a Message</h2>
 
-      <form id="support-form" novalidate>
+      <form id="support-form" hidden>
         <div class="form-group">
           <label class="form-label" for="s-name">
             <i class="fas fa-user" style="margin-right:6px;opacity:0.5"></i>Your Name
           </label>
-          <input type="text" id="s-name" class="form-input" placeholder="Full name" required>
+          <input type="text" id="s-name" name="name" autocomplete="name" class="form-input" placeholder="Full name" required>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="s-email">
             <i class="fas fa-envelope" style="margin-right:6px;opacity:0.5"></i>Email Address
           </label>
-          <input type="email" id="s-email" class="form-input" placeholder="you@example.com" required>
+          <input type="email" id="s-email" name="email" autocomplete="email" class="form-input" placeholder="you@example.com" required>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="s-subject">
             <i class="fas fa-tag" style="margin-right:6px;opacity:0.5"></i>Subject
           </label>
-          <input type="text" id="s-subject" class="form-input" placeholder="Brief description of your issue" required>
+          <input type="text" id="s-subject" name="subject" class="form-input" placeholder="Brief description of your issue" required>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="s-message">
             <i class="fas fa-comment" style="margin-right:6px;opacity:0.5"></i>Message
           </label>
-          <textarea id="s-message" class="form-input" placeholder="Describe your issue in detail…" required></textarea>
+          <textarea id="s-message" name="message" class="form-input" placeholder="Describe your issue in detail…" required></textarea>
         </div>
 
         <button type="submit" class="btn btn-primary btn-lg btn-full">
-          <i class="fas fa-paper-plane"></i> Send Message
+          <i class="fas fa-paper-plane"></i> Prepare Email
         </button>
       </form>
 
-      <div class="success-banner" id="success-banner">
-        <h3>✓ Message Sent!</h3>
-        <p>Thank you for reaching out. We'll reply to your email as soon as possible.</p>
+      <div class="support-draft" id="support-draft" hidden>
+        <p>Send the draft from your email app when you’re ready.</p>
+        <a class="btn btn-ghost" id="support-draft-link" href="mailto:support@i2tocr.com">Open email draft</a>
       </div>
+      <noscript><p>Email <a href="mailto:support@i2tocr.com">support@i2tocr.com</a> for help.</p></noscript>
     </div>
 
     <div class="content-box">
@@ -128,6 +129,6 @@
   </div>
 </footer>
 
-<script src="js/script.js"></script>
+<script type="module" src="js/site.js"></script>
 </body>
 </html>

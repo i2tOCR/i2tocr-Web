@@ -1,0 +1,14 @@
+{
+  "name": "i2tocr-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=js/ocr.js tests/unit/*.test.js",
+    "test:browser": "playwright test"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@playwright/test": "1.64.0"
+  }
+}

@@ -52,3 +52,8 @@ secrets.py
 .env
 
 # docker-data/.venv/
+
+# JavaScript tests
+node_modules/
+playwright-report/
+test-results/

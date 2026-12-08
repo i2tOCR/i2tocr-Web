@@ -1,0 +1,69 @@
+name: Validate and deploy I2TOCR Web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- --workers=2
+      - name: Stage static site
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        run: |
+          mkdir -p "$RUNNER_TEMP/i2tocr-site"
+          cp index.html privacy-policy.html support.html "$RUNNER_TEMP/i2tocr-site/"
+          cp -R css js "$RUNNER_TEMP/i2tocr-site/"
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/i2tocr-site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the deployed site
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for file in index.html privacy-policy.html support.html css/style.css js/script.js js/ocr.js js/site.js; do
+            curl --fail --silent --show-error --location --retry 4 --retry-all-errors --max-time 15 \
+              "${SITE_URL%/}/$file" --output "$RUNNER_TEMP/pages-response"
+            test -s "$RUNNER_TEMP/pages-response"
+          done
+          curl --fail --silent --show-error --location --max-time 15 "${SITE_URL%/}/" \
+            --output "$RUNNER_TEMP/i2tocr-home"
+          grep -Fq 'I2TOCR' "$RUNNER_TEMP/i2tocr-home"
