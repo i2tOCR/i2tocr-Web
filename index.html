@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="ocr-endpoint" content="https://i2tocr.com/ocr/sync">
+  <meta name="ocr-cloud-languages" content="eng,fas,fas+eng,fra,deu,jpn,ara,spa,por,rus">
   <title>I2TOCR — Smart Text Reader</title>
   <meta name="description" content="Extract text from any image in seconds. Free OCR with two engines: on-device Tesseract and cloud-powered server OCR.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +15,7 @@
 </head>
 <body>
 
-<canvas id="particles-canvas"></canvas>
+<canvas id="particles-canvas" aria-hidden="true"></canvas>
 
 <!-- ═══ HEADER ═══════════════════════════════════════════════════ -->
 <header class="site-header">
@@ -34,7 +36,7 @@
         <li><a href="#features">Features</a></li>
         <li><a href="#how-it-works">How it Works</a></li>
         <li><a href="support.html">Support</a></li>
-        <li><a href="#" class="nav-cta" id="nav-cta">iOS App</a></li>
+        <li><span class="nav-availability">iOS app coming soon</span></li>
       </ul>
     </nav>
   </div>
@@ -52,7 +54,7 @@
         </h1>
         <p class="hero-desc">
           Using AI, extract text from any image in seconds.
-          Two engines: on-device Tesseract (private) and server-side OCR (accurate) — just like the iOS app.
+          Choose browser-based Tesseract or send an image to the OCR server.
         </p>
         <div class="hero-actions">
           <a href="#ocr-tool" class="btn btn-primary btn-lg"><i class="fas fa-magic"></i> Try OCR Free</a>
@@ -120,9 +122,9 @@
       <p class="section-desc">Select an engine, upload an image, and get your text.</p>
 
       <!-- ENGINE TABS — these switch between on-device and cloud -->
-      <div class="engine-tabs" style="margin-top:28px">
+      <div class="engine-tabs" role="group" aria-label="OCR engine" style="margin-top:28px">
 
-        <button type="button" class="engine-tab active-teal" id="tab-tesseract">
+        <button type="button" class="engine-tab" id="tab-tesseract" aria-pressed="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
             <circle cx="12" cy="12" r="3"/>
@@ -131,7 +133,7 @@
           <span style="font-size:.7rem;opacity:.65;font-weight:400">(on-device)</span>
         </button>
 
-        <button type="button" class="engine-tab" id="tab-ocrcloud">
+        <button type="button" class="engine-tab" id="tab-ocrcloud" aria-pressed="false">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
           </svg>
@@ -149,7 +151,7 @@
       <div class="ocr-box-header">
         <div class="ocr-status">
           <span class="status-dot"></span>
-          <span id="status-text">Ready</span>
+          <span id="status-text" role="status">Ready</span>
         </div>
         <span class="ocr-engine-badge teal" id="engine-badge">Tesseract.js</span>
       </div>
@@ -157,7 +159,7 @@
       <!-- Upload zone -->
       <div id="upload-area">
         <label class="upload-zone" id="upload-zone" for="file-input">
-          <input type="file" id="file-input" accept="image/*" tabindex="-1">
+          <input type="file" id="file-input" accept=".avif,.bmp,.gif,.heic,.heif,.jpg,.jpeg,.png,.tiff,.tif,.webp" aria-label="Choose an image">
           <div class="upload-icon-wrap">
             <i class="fas fa-cloud-upload-alt" style="color:var(--purple-light)"></i>
           </div>
@@ -174,15 +176,17 @@
         </label>
       </div>
 
+      <p class="ocr-error" id="ocr-error" role="alert" hidden></p>
+
       <!-- Workspace (shown after file selected) -->
-      <div class="ocr-workspace" id="workspace">
+      <div class="ocr-workspace" id="workspace" hidden>
 
         <!-- panels + loading overlay -->
         <div class="workspace-panels">
 
           <!-- Loading overlay — covers both panels -->
-          <div id="ocr-loading">
-            <div class="loader-ring"></div>
+          <div id="ocr-loading" hidden>
+            <div class="loader-ring" aria-hidden="true"></div>
             <div class="loader-text" id="loading-text">Starting…</div>
           </div>
 
@@ -206,7 +210,7 @@
                 <i class="fas fa-align-left" style="color:var(--teal);margin-right:6px"></i>
                 Extracted Text
               </span>
-              <button type="button" class="btn-icon" id="btn-copy" title="Copy to clipboard">
+              <button type="button" class="btn-icon" id="btn-copy" title="Copy to clipboard" aria-label="Copy to clipboard" disabled>
                 <i class="fas fa-copy"></i>
               </button>
             </div>
@@ -215,6 +219,8 @@
                 <textarea
                   class="extracted-text"
                   id="text-output"
+                  aria-label="Extracted text"
+                  dir="auto"
                   placeholder="Text will appear here after OCR…"
                   spellcheck="false"
                 ></textarea>
@@ -266,7 +272,7 @@
       <div class="feature-card">
         <div class="feature-icon purple">🔒</div>
         <div class="feature-title">Privacy First</div>
-        <p class="feature-desc">Tesseract mode never sends data anywhere. Cloud mode discards images immediately after OCR.</p>
+        <p class="feature-desc">Browser OCR keeps the image on your device. Cloud OCR sends it to the OCR server for processing.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon teal">📋</div>
@@ -359,38 +365,25 @@
 </footer>
 
 <!-- ═══ LANGUAGE MODAL ════════════════════════════════════════════ -->
-<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true">
-  <div class="modal-box">
+<dialog class="modal-box" id="language-dialog" aria-labelledby="language-title" aria-describedby="language-note">
+  <form method="dialog">
     <div class="modal-header">
-      <h2 class="modal-title">Select Language</h2>
-      <p class="modal-subtitle">Choose the language of the text in your image for best results.</p>
+      <h2 class="modal-title" id="language-title">Select language</h2>
+      <p class="modal-subtitle" id="language-note"></p>
     </div>
-    <select class="lang-select" id="lang-select">
-      <option value="" disabled selected>— Choose Language —</option>
-      <option value="eng">🇺🇸 English</option>
-      <option value="fas">🇮🇷 Farsi (Persian)</option>
-      <option value="fra">🇫🇷 French</option>
-      <option value="deu">🇩🇪 German</option>
-      <option value="jpn">🇯🇵 Japanese</option>
-      <option value="chi_sim">🇨🇳 Chinese (Simplified)</option>
-      <option value="ara">🇸🇦 Arabic</option>
-      <option value="spa">🇪🇸 Spanish</option>
-      <option value="por">🇵🇹 Portuguese</option>
-      <option value="rus">🇷🇺 Russian</option>
-    </select>
+    <select class="lang-select" id="lang-select" aria-label="Text language" autofocus required></select>
     <div class="modal-footer">
-      <button type="button" class="btn btn-primary btn-full" id="btn-confirm-lang">
-        <i class="fas fa-robot"></i> Run OCR
+      <button type="submit" class="btn btn-primary btn-full" id="btn-confirm-lang">
+        <i class="fas fa-robot" aria-hidden="true"></i> Run OCR
       </button>
-      <button type="button" class="btn btn-ghost" id="btn-cancel-lang" style="white-space:nowrap">
-        Cancel
-      </button>
+      <button type="button" class="btn btn-ghost" id="btn-cancel-lang">Cancel</button>
     </div>
-  </div>
-</div>
+  </form>
+</dialog>
 
 <!-- Tesseract.js v5 — browser-side OCR -->
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="js/script.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script type="module" src="js/script.js"></script>
+<script type="module" src="js/site.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<canvas id="particles-canvas"></canvas>
+<canvas id="particles-canvas" aria-hidden="true"></canvas>
 
 <header class="site-header">
   <div class="container">
@@ -29,7 +29,7 @@
       <ul class="nav-links">
         <li><a href="index.html#ocr-tool">Try OCR</a></li>
         <li><a href="support.html">Support</a></li>
-        <li><a href="#" class="nav-cta" id="nav-cta">iOS App</a></li>
+        <li><span class="nav-availability">iOS app coming soon</span></li>
       </ul>
     </nav>
   </div>
@@ -40,7 +40,7 @@
     <div class="page-hero-inner">
       <div class="section-label">Legal</div>
       <h1 class="section-title">Privacy Policy</h1>
-      <p class="section-desc">We're committed to protecting your privacy. Here's exactly how we handle your data.</p>
+      <p class="section-desc">We're committed to protecting your privacy. How images and text are processed on the web and in the iOS app.</p>
     </div>
   </div>
 </section>
@@ -50,7 +50,7 @@
 
     <div class="highlight-box">
       <h3><i class="fas fa-shield-alt"></i> Key Privacy Points</h3>
-      <p><strong style="color:var(--text-primary)">No Data Storage:</strong> We don't store your images, documents, or extracted text. All processing is real-time and data is discarded immediately.</p>
+      <p><strong style="color:var(--text-primary)">Scan history:</strong> The iOS app saves successful scans on the device so you can reopen or delete them.</p>
       <p><strong style="color:var(--text-primary)">Tesseract Engine:</strong> When using Tesseract.js, OCR runs entirely in your browser — your image never leaves your device.</p>
       <p><strong style="color:var(--text-primary)">Completely Free:</strong> I2TOCR is 100% free with no hidden costs or premium tiers.</p>
     </div>
@@ -61,14 +61,8 @@
       <p>This Privacy Policy explains how <strong>I2TOCR</strong> ("we," "us") collects, uses, and discloses information from users of our OCR web application and iOS app. We are committed to protecting your privacy.</p>
 
       <h2><i class="fas fa-cogs" style="color:var(--purple-light);margin-right:8px"></i>2. Data Processing & Storage</h2>
-      <p>We do not store any of the following:</p>
-      <ul>
-        <li>Uploaded images or documents</li>
-        <li>Extracted text from your documents</li>
-        <li>Processing results or OCR outputs</li>
-        <li>User credentials or personal authentication data</li>
-      </ul>
-      <p>All OCR processing occurs in real-time. Your data is immediately discarded after conversion is complete.</p>
+      <p>Browser OCR processes the selected image on your device. When you select Cloud OCR and run it, the image is sent to the OCR service for text recognition.</p>
+      <p>The iOS app saves extracted text, a copy of the image when available, the scan date, and the engine used in its local scan history. You can delete a scan from the history in the app.</p>
 
       <h2><i class="fab fa-apple" style="color:var(--purple-light);margin-right:8px"></i>3. iOS App Authentication</h2>
       <p>Our iOS application uses Apple's built-in security framework:</p>
@@ -105,6 +99,6 @@
   </div>
 </footer>
 
-<script src="js/script.js"></script>
+<script type="module" src="js/site.js"></script>
 </body>
 </html>
