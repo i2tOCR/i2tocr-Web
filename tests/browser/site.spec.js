@@ -5,7 +5,7 @@ const root = new URL('../../', import.meta.url);
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM1sAAAAASUVORK5CYII=', 'base64');
 const image = { name: 'scan.png', mimeType: 'image/png', buffer: png };
 const files = new Set(['/index.html', '/support.html', '/privacy-policy.html', '/css/style.css', '/js/ocr.js', '/js/script.js', '/js/site.js']);
-const cloud = 'https://ocr.bardouei.space/web/ocr/sync';
+const cloud = 'https://i2tocr.test/i2t/api/ocr/sync';
 
 const ocrStub = `window.ocrCalls = [];
 window.ocrTerminated = 0;
@@ -26,7 +26,8 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.hostname === 'i2tocr.test') {
-      const path = url.pathname === '/' ? '/index.html' : url.pathname;
+      const relativePath = url.pathname.replace(/^\/i2t\//, '/');
+      const path = relativePath === '/' ? '/index.html' : relativePath;
       if (files.has(path)) return route.fulfill({ path: fileURLToPath(new URL(path.slice(1), root)) });
     }
     if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('tesseract.js')) {
@@ -100,11 +101,10 @@ test('requests consent before uploading to cloud and renders the synchronous API
     expect(request.headers()['content-type']).toContain('multipart/form-data');
     expect(request.postData()).toContain('fas+eng');
     return route.fulfill({
-      headers: { 'Access-Control-Allow-Origin': '*' },
       json: { status: 'success', data: { text: 'ابر OCR' } },
     });
   });
-  await page.goto('/');
+  await page.goto('/i2t/');
   await page.getByRole('button', { name: 'OCR Cloud' }).click();
   await page.getByLabel('Choose an image').setInputFiles(image);
   const dialog = page.getByRole('dialog');
@@ -122,10 +122,9 @@ test('requests consent before uploading to cloud and renders the synchronous API
 test('reports cloud authorization errors and allows retrying in the browser', async ({ page }) => {
   await page.route(cloud, route => route.fulfill({
     status: 401,
-    headers: { 'Access-Control-Allow-Origin': '*' },
     json: { detail: 'Missing or invalid API key.' },
   }));
-  await page.goto('/');
+  await page.goto('/i2t/');
   await page.getByRole('button', { name: 'OCR Cloud' }).click();
   await page.getByLabel('Choose an image').setInputFiles(image);
   await page.getByLabel('Text language').selectOption('fas');
