@@ -157,3 +157,26 @@ test('cloud OCR stops polling when cancelled, and reports a separate deadline er
   ), { timeout: 15, pollInterval: 100 }));
   await assert.rejects(timedOut, /timed out/);
 });
+
+test('cloud OCR never sends an oversized image the browser cannot decode', async () => {
+  const size = 10 * 1024 * 1024;
+  const preview = { async decode() { throw new Error('Unsupported format'); } };
+  const upload = new File([new Uint8Array(size + 1)], 'scan.tif', { type: 'image/tiff' });
+  await assert.rejects(recognizeInCloud(upload, 'eng', cloudOptions(
+    () => assert.fail('Unexpected upload'), { preview },
+  )), /Cannot resize/);
+
+  const allowed = new File([upload.slice(0, size)], 'scan.tif', { type: 'image/tiff' });
+  await recognizeInCloud(allowed, 'eng', cloudOptions(async (_, options) => {
+    assert.equal(options.body.get('file'), allowed);
+    return success('OK');
+  }, { preview }));
+});
+
+test('cancelling while decoding the preview prevents any cloud upload', async () => {
+  const controller = new AbortController();
+  const preview = { async decode() { controller.abort(); } };
+  await assert.rejects(recognizeInCloud(image, 'fas', cloudOptions(
+    () => assert.fail('Unexpected upload'), { preview, signal: controller.signal },
+  )), { name: 'AbortError' });
+});

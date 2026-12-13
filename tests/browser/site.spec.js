@@ -176,3 +176,55 @@ test('keeps navigation available and prepares a support draft without submitting
   await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
   await expect(page.getByText(/in its local scan history/)).toBeVisible();
 });
+
+test('cloud OCR fits large images locally and keeps the selected original intact', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.uploads = [];
+    window.fetch = async (_, { body }) => {
+      const file = body.get('file');
+      const bitmap = await createImageBitmap(file);
+      window.uploads.push({
+        type: file.type, size: file.size, width: bitmap.width, height: bitmap.height,
+        lang: body.get('lang'), config: body.get('config'),
+      });
+      bitmap.close();
+      return Response.json({ status: 'success', data: { text: 'Ready' } });
+    };
+  });
+  await page.goto('/i2t/');
+  await page.locator('#tab-ocrcloud').click();
+  const originalSize = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 3600;
+    canvas.height = 1800;
+    const context = canvas.getContext('2d');
+    const pixels = context.createImageData(canvas.width, canvas.height);
+    // Deterministic noise makes the PNG exceed 10 MiB without a binary test fixture.
+    const words = new Uint32Array(pixels.data.buffer);
+    let seed = 17;
+    for (let i = 0; i < words.length; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      words[i] = 0xff000000 | (seed >>> 8);
+    }
+    context.putImageData(pixels, 0, 0);
+    const png = await new Promise(resolve => canvas.toBlob(resolve));
+    const data = new DataTransfer();
+    data.items.add(new File([png], 'photo.png', { type: png.type }));
+    const input = document.getElementById('file-input');
+    input.files = data.files;
+    input.dispatchEvent(new Event('change'));
+    return png.size;
+  });
+  expect(originalSize).toBeGreaterThan(10 * 1024 * 1024);
+  expect(await page.evaluate(() => window.uploads)).toEqual([]);
+  await page.getByLabel('Text language').selectOption('fas+eng');
+  await page.getByRole('dialog').getByRole('button', { name: 'Run OCR' }).click();
+  await expect(page.locator('#text-output')).toHaveValue('Ready');
+  const uploads = await page.evaluate(() => window.uploads);
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0]).toMatchObject({
+    type: 'image/jpeg', width: 3000, height: 1500, lang: 'fas+eng', config: '--psm 6',
+  });
+  expect(uploads[0].size).toBeLessThanOrEqual(10 * 1024 * 1024);
+  expect(await page.locator('#file-input').evaluate(input => input.files[0].size)).toBe(originalSize);
+});

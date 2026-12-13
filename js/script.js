@@ -1,4 +1,4 @@
-import { describeText, languages, recognizeInBrowser, recognizeInCloud, validateImage } from './ocr.js';
+import { describeText, languages, recognizeInBrowser, recognizeInCloud, validateImage } from './ocr.js?v=2';
 
 const element = id => document.getElementById(id);
 const fileInput = element('file-input');
@@ -114,7 +114,9 @@ async function runOCR(language) {
   try {
     const result = engine === 'browser'
       ? await recognizeInBrowser(file, language, { tesseract: globalThis.Tesseract, signal: controller.signal, report })
-      : await recognizeInCloud(file, language, { endpoint, signal: controller.signal, report });
+      : await recognizeInCloud(file, language, {
+        endpoint, signal: controller.signal, report, preview: imagePreview.firstElementChild,
+      });
     if (job !== controller) return;
     output.value = result;
     status.textContent = result ? 'Text ready' : 'No text found';

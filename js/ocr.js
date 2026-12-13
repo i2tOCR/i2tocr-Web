@@ -64,7 +64,54 @@ export async function recognizeInBrowser(file, language, { tesseract, signal, re
   }
 }
 
+const MAX_CLOUD_BYTES = 10 * 1024 * 1024;
+const MAX_CLOUD_EDGE = 3000; // The OCR server uses this same limit before recognition.
+
+async function prepareCloudImage(file, preview, signal) {
+  // Reuse the preview so a large camera photo only needs to be decoded once.
+  try {
+    if (preview) await preview.decode();
+  } catch {
+    // The server can read some formats (e.g. TIFF) that browsers cannot preview.
+    preview = null;
+  }
+  signal.throwIfAborted();
+  const width = preview?.naturalWidth;
+  const height = preview?.naturalHeight;
+  if (!width || !height) {
+    if (file.size <= MAX_CLOUD_BYTES) return file;
+    throw new Error('Cannot resize this image. Choose a JPG, PNG or WebP file, or an image under 10 MB.');
+  }
+
+  const longest = Math.max(width, height);
+  if (file.size <= MAX_CLOUD_BYTES && longest <= MAX_CLOUD_EDGE) return file;
+
+  const canvas = document.createElement('canvas');
+  let scale = Math.min(1, MAX_CLOUD_EDGE / longest);
+  try {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) break;
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(preview, 0, 0, canvas.width, canvas.height);
+      const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+      signal.throwIfAborted();
+      if (jpeg?.type === 'image/jpeg' && jpeg.size > 0 && jpeg.size <= MAX_CLOUD_BYTES) {
+        return new File([jpeg], 'image.jpg', { type: jpeg.type });
+      }
+      scale *= 0.8;
+    }
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
+  throw new Error('Could not fit this image within the 10 MB Cloud OCR limit. Crop it and try again.');
+}
+
 async function readResponse(response) {
+  if (response.status === 413) throw new Error('Too large for Cloud OCR. Crop the image and try again.');
   let body;
   try {
     body = await response.json();
@@ -97,17 +144,19 @@ function delay(milliseconds, signal) {
 }
 
 export async function recognizeInCloud(file, language, {
-  endpoint, signal, report, request = globalThis.fetch, timeout = 90_000, pollInterval = 800,
+  endpoint, signal, report, preview, request = globalThis.fetch, timeout = 90_000, pollInterval = 800,
 }) {
   const deadline = AbortSignal.timeout(timeout);
   const requestSignal = AbortSignal.any([signal, deadline]);
   requestSignal.throwIfAborted();
-  const form = new FormData();
-  form.set('file', file);
-  form.set('lang', language);
-  form.set('config', '--psm 6');
-
   try {
+    if (preview) report('Preparing image…');
+    const upload = await prepareCloudImage(file, preview, requestSignal);
+    requestSignal.throwIfAborted();
+    const form = new FormData();
+    form.set('file', upload);
+    form.set('lang', language);
+    form.set('config', '--psm 6');
     report('Sending to server…');
     const response = await request(endpoint, { method: 'POST', body: form, signal: requestSignal });
     let result = await readResponse(response);
