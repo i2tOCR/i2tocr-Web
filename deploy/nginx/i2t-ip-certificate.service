@@ -1,0 +1,9 @@
+[Unit]
+Description=Reload Nginx after Caddy renews the shared IP certificate
+After=nginx.service docker.service
+
+[Service]
+Type=oneshot
+StateDirectory=i2t-ip-tls
+StateDirectoryMode=0700
+ExecStart=/usr/local/libexec/i2t-reload-ip-certificate

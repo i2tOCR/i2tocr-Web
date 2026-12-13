@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the shared IP certificate for renewal
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=30min
+
+[Install]
+WantedBy=timers.target

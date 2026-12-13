@@ -1,0 +1,20 @@
+**
+!index.html
+!privacy-policy.html
+!support.html
+!css/
+!css/**
+!js/
+!js/**
+!deploy/
+!deploy/Caddyfile
+
+# Keep credentials out even if accidentally placed under a public asset directory.
+**/.env
+**/.env.*
+**/*.env
+**/*.pem
+**/*.key
+**/*.crt
+**/*.p12
+**/*.pfx

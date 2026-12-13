@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+certificate='${I2T_TLS_CERT}'
+ip='${I2T_PUBLIC_IP}'
+stamp="${STATE_DIRECTORY:?}/nginx-cert.sha256"
+
+fingerprint=$(openssl x509 -in "$certificate" -noout -fingerprint -sha256)
+if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$fingerprint" ]; then
+    exit 0
+fi
+
+openssl x509 -in "$certificate" -noout -checkip "$ip" | grep -q 'does match certificate'
+openssl x509 -in "$certificate" -noout -checkend 0
+nginx -t
+systemctl reload nginx
+printf '%s\n' "$fingerprint" > "$stamp"

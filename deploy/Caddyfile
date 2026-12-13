@@ -1,0 +1,43 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	@assets path /css/* /js/*
+	header @assets Cache-Control "public, max-age=3600"
+	@pages not path /css/* /js/* /api/*
+	header @pages Cache-Control "no-cache"
+
+	route /api/ocr/sync {
+		header Cache-Control "no-store"
+
+		@crossSite header Sec-Fetch-Site cross-site
+		@sameSite header Sec-Fetch-Site same-site
+		respond @crossSite 403
+		respond @sameSite 403
+
+		@post method POST
+		reverse_proxy @post ocr:8000 {
+			rewrite /ocr/sync
+			header_up -Origin
+			header_up X-API-Key {env.I2T_OCR_COMPAT_KEY}
+		}
+
+		header Allow POST
+		respond 405
+	}
+
+	respond /healthz "ok" 200
+	file_server
+}

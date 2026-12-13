@@ -57,3 +57,18 @@ secrets.py
 node_modules/
 playwright-report/
 test-results/
+
+# Private deployment files and credentials
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+/README.local.md
+/deploy/compose.edge.yaml
+/deploy/nginx/ip-http-routes.conf
+/deploy/nginx/ip-https.conf
+/deploy/nginx/reload-ip-certificate

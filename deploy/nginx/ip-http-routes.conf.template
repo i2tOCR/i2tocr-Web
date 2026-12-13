@@ -1,0 +1,3 @@
+location ~ ^/i2t(/|$) {
+    return 307 https://${I2T_PUBLIC_IP}$request_uri;
+}

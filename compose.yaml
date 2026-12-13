@@ -1,0 +1,65 @@
+name: i2tocr-web
+
+services:
+  web:
+    build:
+      context: .
+    image: i2tocr-web:local
+    depends_on:
+      ocr:
+        condition: service_healthy
+    networks:
+      - ocr
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 4s
+      start_period: 5s
+      retries: 3
+
+  ocr:
+    build:
+      context: "${I2TOCR_OCR_CONTEXT:-../i2tocr-OCR}"
+    image: i2tocr-ocr:local
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    networks:
+      - ocr
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      MAX_IMAGE_PIXELS: "20000000"
+      OCR_MAX_CONCURRENCY: "1"
+      OMP_THREAD_LIMIT: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OPENCV_FOR_THREADS_NUM: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=2).close()"]
+      interval: 15s
+      timeout: 4s
+      start_period: 10s
+      retries: 3
+
+networks:
+  ocr:
+    internal: true

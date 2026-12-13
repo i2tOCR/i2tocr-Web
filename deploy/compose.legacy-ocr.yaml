@@ -1,0 +1,18 @@
+services:
+  web:
+    environment:
+      I2T_OCR_COMPAT_KEY: ${I2T_OCR_COMPAT_KEY:?Set the existing OCR API key}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+
+  ocr:
+    environment:
+      API_KEY: ${I2T_OCR_COMPAT_KEY:?Set the existing OCR API key}
+    networks:
+      - ocr
+      - legacy_ingress
+    ports:
+      - "127.0.0.1:18016:8000"
+
+networks:
+  legacy_ingress: {}
