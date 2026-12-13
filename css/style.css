@@ -121,6 +121,7 @@ section { position:relative; z-index:1; }
 .engine-tabs { display:flex; gap:8px; flex-wrap:wrap; }
 
 .engine-tab {
+  text-decoration:none;
   display:inline-flex;
   align-items:center;
   gap:8px;
@@ -330,11 +331,21 @@ textarea.form-input { min-height:140px; resize:vertical; }
 @media (max-width:900px) {
   .hero-grid { grid-template-columns:1fr; gap:3rem; }
   .phone-showcase { order:-1; }
+  .phone-orbit { inset:-40px -12px; }
+  .orbit-card.vision { right:0; }
+  .orbit-card.ocr { left:0; }
   .features-grid { grid-template-columns:1fr 1fr; }
   .steps-grid { grid-template-columns:1fr; }
   .steps-grid::before { display:none; }
   .footer-grid { grid-template-columns:1fr 1fr; gap:32px; }
   .workspace-panels { grid-template-columns:1fr; }
+}
+/* Keep both labels readable when the phone has too little space on its sides. */
+@media (max-width:680px), (900px < width <= 1140px) {
+  .phone-showcase { flex-direction:column; align-items:center; gap:24px; min-width:0; }
+  .phone-frame { max-width:100%; }
+  .phone-orbit { position:static; order:1; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .phone-orbit .orbit-card { position:static; animation:none; padding:8px 10px; }
 }
 @media (max-width:640px) {
   html { scroll-padding-top:130px; }
