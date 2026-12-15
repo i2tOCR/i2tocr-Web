@@ -13,7 +13,7 @@ test('support draft keeps user text in the encoded body and the recipient fixed'
     name: 'Example User', email: 'user+reply@example.test',
   }));
   assert.equal(url.protocol, 'mailto:');
-  assert.equal(url.pathname, 'support@i2tocr.com');
+  assert.equal(url.pathname, 'info-i2tocr@bardouei.space');
   assert.equal(url.searchParams.get('subject'), 'OCR & text Bcc: other@example.test');
   assert.equal(url.searchParams.get('body'), 'سلام + ?\nSecond line\r\n\r\nExample User\r\nReply to: user+reply@example.test');
   assert.deepEqual([...url.searchParams.keys()], ['subject', 'body']);
@@ -42,6 +42,6 @@ test('OCR controls start in their accessible default state and support has a fal
   assert.match(home, /<dialog[^>]+aria-labelledby="language-title"/);
   assert.match(home, /id="lang-select"[^>]+required/);
   assert.match(home, /aria-label="Extracted text"\s+dir="auto"/);
-  assert.match(support, /<noscript>.*mailto:support@i2tocr\.com/);
+  assert.match(support, /<noscript>.*mailto:info-i2tocr@bardouei\.space/);
   assert.match(privacy, /local scan history/);
 });

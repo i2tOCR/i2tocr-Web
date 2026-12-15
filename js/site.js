@@ -1,7 +1,7 @@
 export function supportEmail({ name, email, subject, message }) {
   const heading = subject.trim().replace(/[\r\n]+/g, ' ');
   const body = `${message.trim()}\r\n\r\n${name.trim()}\r\nReply to: ${email.trim()}`;
-  return `mailto:support@i2tocr.com?subject=${encodeURIComponent(heading)}&body=${encodeURIComponent(body)}`;
+  return `mailto:info-i2tocr@bardouei.space?subject=${encodeURIComponent(heading)}&body=${encodeURIComponent(body)}`;
 }
 
 function initSupport() {
