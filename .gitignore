@@ -72,3 +72,17 @@ test-results/
 /deploy/nginx/ip-http-routes.conf
 /deploy/nginx/ip-https.conf
 /deploy/nginx/reload-ip-certificate
+
+# Operating system files
+._*
+Thumbs.db
+desktop.ini
+
+# Local project snapshots
+/.local-work-*/
+
+# Node.js
+.npm/
+.eslintcache
+npm-debug.log*
+yarn-error.log*
