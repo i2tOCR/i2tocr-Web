@@ -86,3 +86,6 @@ desktop.ini
 .eslintcache
 npm-debug.log*
 yarn-error.log*
+
+# Local recovery and backup files
+.codex-recovery/
