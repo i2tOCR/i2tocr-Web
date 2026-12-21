@@ -7,7 +7,8 @@ ENV XDG_CONFIG_HOME=/tmp/caddy-config \
 RUN setcap -r /usr/bin/caddy
 
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
-COPY index.html privacy-policy.html support.html /srv/
+COPY index.html privacy-policy.html support.html download.html /srv/
+COPY images/ /srv/images/
 COPY css/ /srv/css/
 COPY js/ /srv/js/
 

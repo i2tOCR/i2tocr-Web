@@ -3,7 +3,7 @@ import { readFile, access } from 'node:fs/promises';
 import { test } from 'node:test';
 import { supportEmail } from '../../js/site.js';
 
-const pages = ['index.html', 'privacy-policy.html', 'support.html'];
+const pages = ['index.html', 'privacy-policy.html', 'support.html', 'download.html'];
 const root = new URL('../../', import.meta.url);
 const read = file => readFile(new URL(file, root), 'utf8');
 
@@ -44,4 +44,17 @@ test('OCR controls start in their accessible default state and support has a fal
   assert.match(home, /aria-label="Extracted text"\s+dir="auto"/);
   assert.match(support, /<noscript>.*mailto:info-i2tocr@bardouei\.space/);
   assert.match(privacy, /local scan history/);
+});
+
+test('all pages link to the iPhone download and only the download page links to TestFlight', async () => {
+  const link = 'https://testflight.apple.com/join/UXN1cC7s';
+  for (const page of pages) {
+    const body = await read(page);
+    assert.match(body, /href="download\.html"/);
+    assert.doesNotMatch(body, /iOS app coming soon/i);
+    assert.equal(body.includes(link), page === 'download.html');
+  }
+  const docker = await read('Dockerfile');
+  assert.match(docker, /COPY .*download\.html \/srv\//);
+  assert.match(docker, /COPY images\/ \/srv\/images\//);
 });

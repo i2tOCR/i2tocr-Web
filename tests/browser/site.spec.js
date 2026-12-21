@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../../', import.meta.url);
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM1sAAAAASUVORK5CYII=', 'base64');
 const image = { name: 'scan.png', mimeType: 'image/png', buffer: png };
-const files = new Set(['/index.html', '/support.html', '/privacy-policy.html', '/css/style.css', '/js/ocr.js', '/js/script.js', '/js/site.js']);
+const files = new Set(['/index.html', '/download.html', '/images/ios-icon.png', '/images/testflight.png', '/support.html', '/privacy-policy.html', '/css/style.css', '/js/ocr.js', '/js/script.js', '/js/site.js']);
 const cloud = 'https://i2tocr.test/i2t/api/ocr/sync';
 
 const ocrStub = `window.ocrCalls = [];
@@ -227,4 +227,22 @@ test('cloud OCR fits large images locally and keeps the selected original intact
   });
   expect(uploads[0].size).toBeLessThanOrEqual(10 * 1024 * 1024);
   expect(await page.locator('#file-input').evaluate(input => input.files[0].size)).toBe(originalSize);
+});
+
+test('visitors can reach the public TestFlight invitation and return to the OCR tool', async ({ page }) => {
+  await page.goto('/i2t/');
+  await page.getByRole('navigation').getByRole('link', { name: 'Get the iOS app' }).click();
+  await expect(page).toHaveURL(/\/i2t\/download\.html$/);
+  await expect(page.getByRole('heading', { name: 'I2TOCR for iPhone' })).toBeVisible();
+  const invite = page.getByRole('link', { name: 'Join the TestFlight beta' });
+  await expect(invite).toBeVisible();
+  await expect(invite).toHaveAttribute('href', 'https://testflight.apple.com/join/UXN1cC7s');
+  await expect(page.getByRole('link', { name: 'TestFlight app' })).toHaveAttribute('href', /apps\.apple\.com\/app\/testflight\/id899247664/);
+  await expect.poll(() => page.evaluate(() => [...document.images].every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+  const qr = page.locator('.download-code');
+  if (page.viewportSize().width <= 760) await expect(qr).toBeHidden();
+  else await expect(qr).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('link', { name: 'Try OCR in your browser' }).click();
+  await expect(page).toHaveURL(/\/i2t\/index\.html#ocr-tool$/);
 });
